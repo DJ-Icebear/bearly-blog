@@ -1,3 +1,4 @@
+import { CONFIG } from 'site.config'
 import { Block } from 'notion-types'
 
 export const customMapImageUrl = (url: string, block: Block): string => {
@@ -35,10 +36,10 @@ export const customMapImageUrl = (url: string, block: Block): string => {
   }
 
   if (url.startsWith('/images')) {
-    url = `https://www.notion.so${url}`
+    url = `${CONFIG.notionConfig.siteUrl}${url}`
   }
 
-  url = `https://www.notion.so${
+  url = `${CONFIG.notionConfig.siteUrl}${
     url.startsWith('/image') ? url : `/image/${encodeURIComponent(url)}`
   }`
 
