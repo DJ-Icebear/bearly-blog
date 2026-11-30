@@ -32,6 +32,10 @@ const CONFIG = {
   // notion configuration (required)
   notionConfig: {
     pageId: process.env.NOTION_PAGE_ID,
+    // Notion blocks server requests to www.notion.so (403), so read the API and
+    // images through the workspace's public notion.site instead.
+    siteUrl: "https://bearlytech.notion.site",
+    apiBaseUrl: "https://bearlytech.notion.site/api/v3",
   },
 
   // plugin configuration (optional)

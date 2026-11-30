@@ -1,3 +1,4 @@
+import { CONFIG } from "site.config"
 import { getTextContent, getDateValue, getBlockValue } from "notion-utils"
 import { NotionAPI } from "notion-client"
 import { CollectionPropertySchemaMap, BlockMap } from "notion-types"
@@ -8,7 +9,7 @@ async function getPageProperties(
   blockMap: BlockMap,
   schema: CollectionPropertySchemaMap
 ) {
-  const api = new NotionAPI()
+  const api = new NotionAPI({ apiBaseUrl: CONFIG.notionConfig.apiBaseUrl })
 
   const blockValues = getBlockValue(blockMap[id])
   if (!blockValues) throw `Missing block for pageId: ${id}`
@@ -61,15 +62,23 @@ async function getPageProperties(
           for (let i = 0; i < rawUsers.length; i++) {
             if (rawUsers[i][0][1]) {
               const userId = rawUsers[i][0]
-              const res: any = await api.getUsers(userId)
-              const resValue =
-                res?.recordMapWithRoles?.notion_user?.[userId[1]]?.value
+              // The public notion.site API can't look up users (400), so fall
+              // back to the id on the post. Values must be null, not undefined,
+              // or Next.js fails to serialize the page props.
+              let resValue: any = null
+              try {
+                const res: any = await api.getUsers(userId)
+                const record = res?.recordMapWithRoles?.notion_user?.[userId[1]]
+                resValue = getBlockValue(record) ?? null
+              } catch {
+                resValue = null
+              }
+              const fullName = [resValue?.family_name, resValue?.given_name]
+                .filter(Boolean)
+                .join("")
               const user = {
-                id: resValue?.id,
-                name:
-                  resValue?.name ||
-                  `${resValue?.family_name}${resValue?.given_name}` ||
-                  undefined,
+                id: resValue?.id ?? userId[1] ?? null,
+                name: resValue?.name || fullName || null,
                 profile_photo: resValue?.profile_photo || null,
               }
               users.push(user)
